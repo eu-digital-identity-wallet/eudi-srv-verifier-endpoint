@@ -21,7 +21,7 @@ kover = "0.9.11"
 zxing = "3.5.4"
 uri = "0.0.21"
 aedile = "3.0.4"
-consultation = "0.4.0-alpha.1"
+consultation = "0.5.1-alpha.1"
 
 [libraries]
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
