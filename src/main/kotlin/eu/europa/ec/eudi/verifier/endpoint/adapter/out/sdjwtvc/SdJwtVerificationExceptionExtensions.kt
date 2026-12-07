@@ -75,6 +75,10 @@ private fun descriptionOf(sdJwtError: VerificationError): String =
                 is SdJwtVcVerificationError.StatusVerificationError.StatusCheckFailure -> sdJwtVcError.message
             }
         }
+
+        is VerificationError.IncorrectlyDisclosedClaim -> {
+            "sd-jwt contains incorrectly disclosed claims: ${sdJwtError.claims.joinToString(separator = ", ") { "'$it'" }}"
+        }
     }
 
 internal val VerificationError.KeyBindingFailed.description
@@ -114,10 +118,6 @@ internal val SdJwtVcVerificationError.IssuerKeyVerificationError.description: St
 
             is IssuerKeyVerificationError.UntrustedIssuerCertificate -> {
                 joinNotBlank("sd-jwt vc issuer certificate is not trusted", reason)
-            }
-
-            is IssuerKeyVerificationError.DIDLookupFailure -> {
-                joinNotBlank("did lookup failed", message, descriptionOf(cause))
             }
 
             IssuerKeyVerificationError.CannotDetermineIssuerVerificationMethod -> {
