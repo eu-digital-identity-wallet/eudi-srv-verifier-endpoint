@@ -1,60 +1,74 @@
 [versions]
-coroutines = "1.11.0"
-kotlin = "2.4.21"
-springboot = "4.2.0"
 java = "25"
-kotlinxSerialization = "1.13.0"
-kotlinxDatetime = "0.8.0-0.6.x-compat"
-cose = "1.1.0"
-oauth2OidcSdk = "11.39.1"
-spotless = "8.12.0"
-ktlintVersion = "1.8.0"
-bouncyCastle = "1.87"
-arrow = "2.3.0.1"
-swaggerUi = "5.36.0"
-waltid = "0.11.0"
-sdJwt = "1.0.0"
+kotlin = "2.4.21"
+kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.13.0"
+kotlinx-datetime = "0.8.0-0.6.x-compat"
 ktor = "3.6.2"
-tink = "1.24.0"
+arrow = "2.3.0.1"
+spring-boot = "4.2.0"
+swagger-ui = "5.36.0"
+sdjwt = "1.0.0"
 statium = "1.0.0"
-kover = "0.9.11"
-zxing = "3.5.4"
-uri = "0.0.21"
-aedile = "3.0.4"
 consultation = "0.5.1-alpha.1"
+oauth2-oidc-sdk = "11.39.1"
+bouncy-castle = "1.87"
+tink = "1.24.0"
+waltid-mdoc-credentials = "0.11.0"
+cose-java = "1.1.0"
+zxing = "3.5.4"
+uri-kmp = "0.0.21"
+aedile-core = "3.0.4"
+kover = "0.9.11"
+spotless = "8.12.0"
+ktlint = "1.8.0"
 
 [libraries]
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
-kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "coroutines" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test" }
+kotlinx-coroutines-bom = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test" }
-kotlinx-serialization-bom = { module = "org.jetbrains.kotlinx:kotlinx-serialization-bom", version.ref = "kotlinxSerialization" }
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
-arrow-stack = { module = "io.arrow-kt:arrow-stack", version.ref = "arrow" }
-arrow-core = { module = "io.arrow-kt:arrow-core" }
-arrow-fx-coroutines = { module = "io.arrow-kt:arrow-fx-coroutines" }
-arrow-core-serialization = { module = "io.arrow-kt:arrow-core-serialization" }
+kotlinx-serialization-bom = { module = "org.jetbrains.kotlinx:kotlinx-serialization-bom", version.ref = "kotlinx-serialization" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 ktor-bom = { module = "io.ktor:ktor-bom", version.ref = "ktor" }
 ktor-client-apache = { module = "io.ktor:ktor-client-apache" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock" }
-ktor-client-serialization = { module = "io.ktor:ktor-serialization-kotlinx-json" }
-nimbusds-oauth2-oidc-sdk = { module = "com.nimbusds:oauth2-oidc-sdk", version.ref = "oauth2OidcSdk" }
-bouncy-castle = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncyCastle" }
-swagger-ui = { module = "org.webjars:swagger-ui", version.ref = "swaggerUi" }
-waltid-mdoc-credentials = { module = "id.walt.mdoc-credentials:waltid-mdoc-credentials-jvm", version.ref = "waltid" }
-sd-jwt = { module = "eu.europa.ec.eudi:eudi-lib-jvm-sdjwt-kt", version.ref = "sdJwt" }
-tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
+ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json" }
+arrow-stack = { module = "io.arrow-kt:arrow-stack", version.ref = "arrow" }
+arrow-core = { module = "io.arrow-kt:arrow-core" }
+arrow-fx-coroutines = { module = "io.arrow-kt:arrow-fx-coroutines" }
+arrow-core-serialization = { module = "io.arrow-kt:arrow-core-serialization" }
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-thymeleaf = { module = "org.springframework.boot:spring-boot-starter-thymeleaf" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-webtestclient = { module = "org.springframework.boot:spring-boot-webtestclient" }
+jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+reactor-kotlin-extensions = { module = "io.projectreactor.kotlin:reactor-kotlin-extensions" }
+reactor-test = { module = "io.projectreactor:reactor-test" }
+webjars-locator-lite = { module = "org.webjars:webjars-locator-lite" }
+swagger-ui = { module = "org.webjars:swagger-ui", version.ref = "swagger-ui" }
+sdjwt = { module = "eu.europa.ec.eudi:eudi-lib-jvm-sdjwt-kt", version.ref = "sdjwt" }
 statium = { module = "eu.europa.ec.eudi:eudi-lib-kmp-statium", version.ref = "statium" }
-zxing = { module = "com.google.zxing:javase", version.ref = "zxing" }
-uri = { module = "com.eygraber:uri-kmp", version.ref = "uri" }
-aedile = { module = "com.sksamuel.aedile:aedile-core", version.ref = "aedile" }
-cose-java = { module = "com.augustcellars.cose:cose-java", version.ref = "cose" }
 consultation = { module = "eu.europa.ec.eudi:etsi-1196x2-consultation", version.ref = "consultation" }
+oauth2-oidc-sdk = { module = "com.nimbusds:oauth2-oidc-sdk", version.ref = "oauth2-oidc-sdk" }
+bouncy-castle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncy-castle" }
+tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
+waltid-mdoc-credentials = { module = "id.walt.mdoc-credentials:waltid-mdoc-credentials", version.ref = "waltid-mdoc-credentials" }
+cose-java = { module = "com.augustcellars.cose:cose-java", version.ref = "cose-java" }
+zxing = { module = "com.google.zxing:javase", version.ref = "zxing" }
+uri-kmp = { module = "com.eygraber:uri-kmp", version.ref = "uri-kmp" }
+aedile-core = { module = "com.sksamuel.aedile:aedile-core", version.ref = "aedile-core" }
 
 [plugins]
-spring-boot = { id = "org.springframework.boot", version.ref = "springboot" }
-spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-plugin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
 kotlin-plugin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
