@@ -66,7 +66,6 @@ internal enum class SdJwtVcValidationErrorCode {
     UnsupportedVerificationMethod,
     UnableToResolveIssuerMetadata,
     IssuerCertificateIsNotTrusted,
-    UnableToLookupDID,
     UnableToDetermineVerificationMethod,
 
     TypeMetadataValidationFailure,
@@ -76,6 +75,7 @@ internal enum class SdJwtVcValidationErrorCode {
     StatusNotValid,
 
     UnexpectedError,
+    IncorrectlyDisclosedClaim,
 }
 
 internal data class SdJwtVcValidationError(
@@ -104,6 +104,7 @@ private fun SdJwtVerificationException.toSdJwtVcValidationErrorCode(): SdJwtVcVa
         VerificationError.NonUniqueDisclosureDigests -> SdJwtVcValidationErrorCode.ContainsNonUniqueDigests
         is VerificationError.MissingDigests -> SdJwtVcValidationErrorCode.ContainsDisclosuresWithNoDigests
         is VerificationError.SdJwtVcError -> reason.error.toSdJwtVcValidationErrorCode()
+        is VerificationError.IncorrectlyDisclosedClaim -> SdJwtVcValidationErrorCode.IncorrectlyDisclosedClaim
     }
 
 private fun KeyBindingError.toSdJwtVcValidationErrorCode(): SdJwtVcValidationErrorCode =
@@ -120,7 +121,6 @@ private fun SdJwtVcVerificationError.toSdJwtVcValidationErrorCode(): SdJwtVcVali
         is IssuerKeyVerificationError.UnsupportedVerificationMethod -> SdJwtVcValidationErrorCode.UnsupportedVerificationMethod
         is IssuerKeyVerificationError.IssuerMetadataResolutionFailure -> SdJwtVcValidationErrorCode.UnableToResolveIssuerMetadata
         is IssuerKeyVerificationError.UntrustedIssuerCertificate -> SdJwtVcValidationErrorCode.IssuerCertificateIsNotTrusted
-        is IssuerKeyVerificationError.DIDLookupFailure -> SdJwtVcValidationErrorCode.UnableToLookupDID
         IssuerKeyVerificationError.CannotDetermineIssuerVerificationMethod -> SdJwtVcValidationErrorCode.UnableToDetermineVerificationMethod
         is TypeMetadataVerificationError.TypeMetadataResolutionFailure -> SdJwtVcValidationErrorCode.TypeMetadataResolutionFailure
         is TypeMetadataVerificationError.TypeMetadataValidationFailure -> SdJwtVcValidationErrorCode.TypeMetadataValidationFailure

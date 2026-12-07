@@ -49,7 +49,6 @@ internal enum class SdJwtVcValidationErrorCodeTO {
     UnsupportedVerificationMethod,
     UnableToResolveIssuerMetadata,
     IssuerCertificateIsNotTrusted,
-    UnableToLookupDID,
     UnableToDetermineVerificationMethod,
     TypeMetadataValidationFailure,
     TypeMetadataResolutionFailure,
@@ -57,6 +56,7 @@ internal enum class SdJwtVcValidationErrorCodeTO {
     StatusNotValid,
     UnexpectedError,
     InvalidIssuerChain,
+    IncorrectlyDisclosedClaim,
 }
 
 internal data class SdJwtVcValidationErrorDetailsTO(
@@ -163,11 +163,11 @@ private fun SdJwtVcValidationErrorCode.toSdJwtVcValidationErrorCodeTO(): SdJwtVc
         SdJwtVcValidationErrorCode.UnsupportedVerificationMethod -> SdJwtVcValidationErrorCodeTO.UnsupportedVerificationMethod
         SdJwtVcValidationErrorCode.UnableToResolveIssuerMetadata -> SdJwtVcValidationErrorCodeTO.UnableToResolveIssuerMetadata
         SdJwtVcValidationErrorCode.IssuerCertificateIsNotTrusted -> SdJwtVcValidationErrorCodeTO.IssuerCertificateIsNotTrusted
-        SdJwtVcValidationErrorCode.UnableToLookupDID -> SdJwtVcValidationErrorCodeTO.UnableToLookupDID
         SdJwtVcValidationErrorCode.UnableToDetermineVerificationMethod -> SdJwtVcValidationErrorCodeTO.UnableToDetermineVerificationMethod
         SdJwtVcValidationErrorCode.TypeMetadataValidationFailure -> SdJwtVcValidationErrorCodeTO.TypeMetadataValidationFailure
         SdJwtVcValidationErrorCode.TypeMetadataResolutionFailure -> SdJwtVcValidationErrorCodeTO.TypeMetadataResolutionFailure
         SdJwtVcValidationErrorCode.StatusCheckFailed -> SdJwtVcValidationErrorCodeTO.StatusCheckFailed
         SdJwtVcValidationErrorCode.StatusNotValid -> SdJwtVcValidationErrorCodeTO.StatusNotValid
         SdJwtVcValidationErrorCode.UnexpectedError -> SdJwtVcValidationErrorCodeTO.UnexpectedError
+        SdJwtVcValidationErrorCode.IncorrectlyDisclosedClaim -> SdJwtVcValidationErrorCodeTO.IncorrectlyDisclosedClaim
     }

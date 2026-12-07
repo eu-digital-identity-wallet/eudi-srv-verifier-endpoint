@@ -1935,14 +1935,14 @@
           "UnsupportedVerificationMethod",
           "UnableToResolveIssuerMetadata",
           "IssuerCertificateIsNotTrusted",
-          "UnableToLookupDID",
           "UnableToDetermineVerificationMethod",
           "TypeMetadataResolutionFailure",
           "TypeMetadataValidationFailure",
           "StatusCheckFailed",
           "StatusNotValid",
           "UnexpectedError",
-          "InvalidIssuerChain"
+          "InvalidIssuerChain",
+          "IncorrectlyDisclosedClaim"
         ]
       },
       "AttestationClassifications": {
