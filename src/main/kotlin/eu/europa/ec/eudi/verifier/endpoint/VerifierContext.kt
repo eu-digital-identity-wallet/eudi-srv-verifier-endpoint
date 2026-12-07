@@ -53,12 +53,13 @@ import eu.europa.ec.eudi.verifier.endpoint.adapter.out.sdjwtvc.SdJwtVcValidator
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist.StatusListTokenValidator
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.x509.ParsePemEncodedX509CertificatesWithNimbus
 import eu.europa.ec.eudi.verifier.endpoint.domain.*
+import eu.europa.ec.eudi.verifier.endpoint.domain.AttestationClassifications
 import eu.europa.ec.eudi.verifier.endpoint.port.input.*
 import eu.europa.ec.eudi.verifier.endpoint.port.out.cfg.CreateQueryWalletResponseRedirectUri
 import eu.europa.ec.eudi.verifier.endpoint.port.out.cfg.GenerateResponseCode
 import io.ktor.client.*
 import io.ktor.client.engine.*
-import io.ktor.client.engine.apache.*
+import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
@@ -66,9 +67,6 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import org.apache.http.conn.ssl.NoopHostnameVerifier
-import org.apache.http.conn.ssl.TrustSelfSignedStrategy
-import org.apache.http.ssl.SSLContextBuilder
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.BeanRegistrarDsl
 import org.springframework.beans.factory.BeanRegistrarDsl.SupplierContextDsl
@@ -87,8 +85,7 @@ import java.net.URL
 import java.security.KeyStore
 import java.security.cert.TrustAnchor
 import java.security.cert.X509Certificate
-import kotlin.collections.map
-import kotlin.collections.toSet
+import javax.net.ssl.X509TrustManager
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -701,30 +698,45 @@ private fun createHttpClient(
     trustSelfSigned: Boolean = false,
     httpProxy: HttpProxy? = null,
 ): HttpClient =
-    HttpClient(Apache) {
+    HttpClient(CIO) {
         if (withJsonContentNegotiation) {
             install(ContentNegotiation) {
                 json(jsonSupport)
             }
         }
+
         expectSuccess = true
+        followRedirects = true
+
         engine {
             if (httpProxy != null) {
                 proxy = ProxyBuilder.http(httpProxy.url)
             }
-            followRedirects = true
+
             if (trustSelfSigned) {
-                customizeClient {
-                    setSSLContext(
-                        SSLContextBuilder
-                            .create()
-                            .loadTrustMaterial(TrustSelfSignedStrategy.INSTANCE)
-                            .build(),
-                    )
-                    setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+                https {
+                    trustManager =
+                        object : X509TrustManager {
+                            override fun checkClientTrusted(
+                                chain: Array<X509Certificate>?,
+                                authType: String?,
+                            ) {
+                                // no-op
+                            }
+
+                            override fun checkServerTrusted(
+                                chain: Array<X509Certificate>?,
+                                authType: String?,
+                            ) {
+                                // no-op
+                            }
+
+                            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+                        }
                 }
             }
         }
+
         if (httpProxy?.username != null) {
             defaultRequest {
                 val password = httpProxy.password ?: ""

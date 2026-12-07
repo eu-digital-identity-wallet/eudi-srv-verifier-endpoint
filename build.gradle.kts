@@ -28,7 +28,7 @@ dependencies {
     implementation(platform(libs.arrow.stack))
     implementation(platform(libs.spring.boot.dependencies))
 
-    implementation(libs.ktor.client.apache)
+    implementation(libs.ktor.client.cio)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.json)
 
