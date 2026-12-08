@@ -208,16 +208,6 @@ internal class AppBeans :
 
         if (env.getProperty("verifier.validation.statusCheck.enabled", true)) {
             log.info("Enabling Status List Token validations")
-            registerBean {
-                StatusListTokenSignatureVerifierFactory(
-                    IsChainTrustedForAttestation(
-                        bean<IsChainTrustedForContextF<NonEmptyList<X509Certificate>, VerificationContext, TrustAnchor>>(),
-                        bean<VerifierEndpointConfigurationProperties>()
-                            .attestationClassifications
-                            .toConsultationAttestationClassifications(),
-                    ),
-                )
-            }
             registerBean<StatusListTokenValidator> {
                 val selfSignedProfileActive = env.activeProfiles.contains("self-signed")
                 val httpClient =
@@ -231,7 +221,6 @@ internal class AppBeans :
                     httpClient,
                     bean(),
                     bean(),
-                    bean<StatusListTokenSignatureVerifierFactory>(),
                 )
             }
         }

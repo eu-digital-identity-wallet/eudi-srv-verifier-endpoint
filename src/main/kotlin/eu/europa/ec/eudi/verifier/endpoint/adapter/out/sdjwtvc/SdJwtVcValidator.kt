@@ -273,7 +273,7 @@ internal class SdJwtVcValidator(
                 }
             VerificationError.SdJwtVcError(reason).asException()
         }) {
-            statusListTokenValidator?.validate(verified, transactionId)
+            statusListTokenValidator?.validate(verified, transactionId, isChainTrustedForAttestation)
         }
         return verified
     }

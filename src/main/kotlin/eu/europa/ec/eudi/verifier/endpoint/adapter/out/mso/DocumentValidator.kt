@@ -140,7 +140,7 @@ class DocumentValidator(
                 ensureValidIssuerSignature(document, issuerChain)
                     .also { log.info("IssuerSigned validation succeeded") }
             },
-            { ensureNotRevoked(document, statusListTokenValidator, transactionId) },
+            { ensureNotRevoked(document, statusListTokenValidator, transactionId, isChainTrustedForAttestation) },
         ) { _, _, _, _, _ -> document }
         if (null != handoverInfo) {
             ensureValidDeviceSigned(document, handoverInfo)
@@ -298,6 +298,7 @@ private suspend fun ensureNotRevoked(
     document: MDoc,
     statusListTokenValidator: StatusListTokenValidator?,
     transactionId: TransactionId?,
+    isChainTrustedForAttestation: IsChainTrustedForAttestation<NonEmptyList<X509Certificate>, TrustAnchor>,
 ) {
     withError(transform = { statusError ->
         when (statusError) {
@@ -306,7 +307,7 @@ private suspend fun ensureNotRevoked(
         }
     }) {
         statusListTokenValidator
-            ?.validate(document, transactionId)
+            ?.validate(document, transactionId, isChainTrustedForAttestation)
     }
 }
 
