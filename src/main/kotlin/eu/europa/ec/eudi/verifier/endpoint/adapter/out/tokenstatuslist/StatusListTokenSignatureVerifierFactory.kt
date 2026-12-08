@@ -51,10 +51,10 @@ class StatusListTokenSignatureVerifierFactory(
             result {
                 val signedJwt = SignedJWT.parse(token)
                 val x5c = X509CertChainUtils.parse(signedJwt.header.x509CertChain.orEmpty())
-                require(x5c.isNotEmpty()) { "Status List Token has no x5c certificate chain" }
+                require(x5c.isNotEmpty()) { "Status List Token is missing x5c header parameter" }
 
                 require(signedJwt.verify(JWSVerifier(x5c.first().publicKey))) {
-                    "Status List Token signature does not match the leaf x5c certificate"
+                    "Status List Token signature does not match the leaf certificate in x5c"
                 }
 
                 when (val trust = isChainTrustedForAttestation.revocation(x5c.toNonEmptyListOrThrow(), vct)) {
@@ -71,7 +71,7 @@ class StatusListTokenSignatureVerifierFactory(
             }
         }
 
-    fun forMsomdoc(mdoc: AttestationIdentifier.MDoc): VerifyStatusListTokenCwtSignature =
+    fun forMsoMdoc(docType: AttestationIdentifier.MDoc): VerifyStatusListTokenCwtSignature =
         VerifyStatusListTokenCwtSignature { token, _ ->
             result {
                 val sign1 = Message.DecodeFromBytes(token, MessageTag.Sign1) as Sign1Message
@@ -79,7 +79,7 @@ class StatusListTokenSignatureVerifierFactory(
 
                 val x5chain =
                     sign1.findAttribute(CBORObject.FromObject(RFC9360.X5CHAIN_LABEL), Attribute.PROTECTED)
-                        ?: error("Status List Token has no x5c certificate chain")
+                        ?: error("Status List Token is missing x5chain header parameter")
 
                 val certificateFactory by lazy { CertificateFactory.getInstance("X.509") }
 
@@ -91,13 +91,15 @@ class StatusListTokenSignatureVerifierFactory(
 
                         CBORType.Array -> {
                             x5chain.values.map {
-                                check(it.type == CBORType.ByteString)
+                                check(it.type == CBORType.ByteString) {
+                                    "x5chain can only contain byte strings"
+                                }
                                 it.GetByteString()
                             }
                         }
 
                         else -> {
-                            error("Status List Token chain is not a byte string nor an array")
+                            error("Status List Token chain is not a byte string or an array of byte strings")
                         }
                     }.map { encodedCertificate ->
                         encodedCertificate.inputStream().use {
@@ -107,18 +109,18 @@ class StatusListTokenSignatureVerifierFactory(
                 require(chain.isNotEmpty()) { "Status List Token x5chain is empty" }
 
                 require(sign1.validate(OneKey(chain.first().publicKey, null))) {
-                    "Status List Token signature does not match the leaf x5c certificate"
+                    "Status List Token signature does not match the leaf certificate in x5chain"
                 }
 
-                when (val trust = isChainTrustedForAttestation.revocation(chain.toNonEmptyListOrThrow(), mdoc)) {
+                when (val trust = isChainTrustedForAttestation.revocation(chain.toNonEmptyListOrThrow(), docType)) {
                     is CertificationChainValidation.Trusted -> { }
 
                     is CertificationChainValidation.NotTrusted -> {
-                        error("Status List Token issuer is not trusted for ${mdoc.docType}: ${trust.cause.message}")
+                        error("Status List Token issuer is not trusted for ${docType.docType}: ${trust.cause.message}")
                     }
 
                     null -> {
-                        error("No Status Verification Context found for ${mdoc.docType}")
+                        error("No Status Verification Context found for ${docType.docType}")
                     }
                 }
             }
