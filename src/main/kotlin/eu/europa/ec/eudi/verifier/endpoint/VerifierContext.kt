@@ -50,6 +50,7 @@ import eu.europa.ec.eudi.verifier.endpoint.adapter.out.presentation.ValidateSdJw
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.qrcode.GenerateQrCodeFromData
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.sdjwtvc.LookupTypeMetadataFromUrl
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.sdjwtvc.SdJwtVcValidator
+import eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist.StatusListTokenSignatureVerifierFactory
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist.StatusListTokenValidator
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.x509.ParsePemEncodedX509CertificatesWithNimbus
 import eu.europa.ec.eudi.verifier.endpoint.domain.*
@@ -65,6 +66,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
@@ -206,6 +208,16 @@ internal class AppBeans :
 
         if (env.getProperty("verifier.validation.statusCheck.enabled", true)) {
             log.info("Enabling Status List Token validations")
+            registerBean {
+                StatusListTokenSignatureVerifierFactory(
+                    IsChainTrustedForAttestation(
+                        bean<IsChainTrustedForContextF<NonEmptyList<X509Certificate>, VerificationContext, TrustAnchor>>(),
+                        bean<VerifierEndpointConfigurationProperties>()
+                            .attestationClassifications
+                            .toConsultationAttestationClassifications(),
+                    ),
+                )
+            }
             registerBean<StatusListTokenValidator> {
                 val selfSignedProfileActive = env.activeProfiles.contains("self-signed")
                 val httpClient =
@@ -214,7 +226,13 @@ internal class AppBeans :
                     } else {
                         createHttpClient(withJsonContentNegotiation = false, trustSelfSigned = false, httpProxy = proxy)
                     }
-                StatusListTokenValidator(httpClient, bean(), bean())
+
+                StatusListTokenValidator(
+                    httpClient,
+                    bean(),
+                    bean(),
+                    bean<StatusListTokenSignatureVerifierFactory>(),
+                )
             }
         }
 
