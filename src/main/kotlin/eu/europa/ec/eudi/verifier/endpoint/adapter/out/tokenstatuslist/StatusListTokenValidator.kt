@@ -15,12 +15,14 @@
  */
 package eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist
 
+import arrow.core.NonEmptyList
 import arrow.core.raise.Raise
 import arrow.core.raise.catch
 import arrow.core.raise.context.ensure
 import arrow.core.raise.context.raise
 import com.nimbusds.jwt.SignedJWT
 import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifier
+import eu.europa.ec.eudi.etsi1196x2.consultation.IsChainTrustedForAttestation
 import eu.europa.ec.eudi.sdjwt.SdJwtAndKbJwt
 import eu.europa.ec.eudi.sdjwt.SdJwtVcSpec
 import eu.europa.ec.eudi.statium.GetStatus
@@ -36,6 +38,8 @@ import eu.europa.ec.eudi.verifier.endpoint.port.out.persistence.PresentationEven
 import eu.europa.ec.eudi.verifier.endpoint.port.out.persistence.PublishPresentationEvent
 import id.walt.mdoc.doc.MDoc
 import io.ktor.client.*
+import java.security.cert.TrustAnchor
+import java.security.cert.X509Certificate
 import kotlin.time.Duration.Companion.seconds
 
 sealed interface StatusValidationError {
@@ -64,12 +68,12 @@ class StatusListTokenValidator(
     private val httpClient: HttpClient,
     private val clock: Clock,
     private val publishPresentationEvent: PublishPresentationEvent,
-    private val statusListTokenSignatureVerifierFactory: StatusListTokenSignatureVerifierFactory,
 ) {
     context(_: Raise<StatusValidationError>)
     suspend fun validate(
         sdJwtVc: SdJwtAndKbJwt<SignedJWT>,
         transactionId: TransactionId?,
+        isChainTrustedForAttestation: IsChainTrustedForAttestation<NonEmptyList<X509Certificate>, TrustAnchor>,
     ): Status.Valid {
         val vct =
             checkNotNull(
@@ -79,7 +83,7 @@ class StatusListTokenValidator(
 
         return sdJwtVc
             .statusReference()
-            ?.validate(transactionId, StatusListTokenFormat.JWT, AttestationIdentifier.SDJwtVc(vct))
+            ?.validate(transactionId, isChainTrustedForAttestation, StatusListTokenFormat.JWT, AttestationIdentifier.SDJwtVc(vct))
             ?: Status.Valid
     }
 
@@ -87,21 +91,28 @@ class StatusListTokenValidator(
     suspend fun validate(
         mdoc: MDoc,
         transactionId: TransactionId?,
+        isChainTrustedForAttestation: IsChainTrustedForAttestation<NonEmptyList<X509Certificate>, TrustAnchor>,
     ): Status.Valid =
         mdoc.issuerSigned.issuerAuth
             ?.tokenStatusListReference()
-            ?.validate(transactionId, StatusListTokenFormat.CWT, AttestationIdentifier.MDoc(mdoc.docType.value))
+            ?.validate(
+                transactionId,
+                isChainTrustedForAttestation,
+                StatusListTokenFormat.CWT,
+                AttestationIdentifier.MDoc(mdoc.docType.value),
+            )
             ?: Status.Valid
 
     context(_: Raise<StatusValidationError>)
     private suspend fun StatusReference.validate(
         transactionId: TransactionId?,
+        isChainTrustedForAttestation: IsChainTrustedForAttestation<NonEmptyList<X509Certificate>, TrustAnchor>,
         format: StatusListTokenFormat,
         credentialIdentifier: AttestationIdentifier,
     ): Status.Valid {
         val currentStatus =
             catch({
-                with(getStatus(format, credentialIdentifier)) { currentStatus().getOrThrow() }
+                with(getStatus(format, credentialIdentifier, isChainTrustedForAttestation)) { currentStatus().getOrThrow() }
             }) { error ->
                 transactionId?.let { logStatusCheckFailed(it, this@validate, error) }
                 raise(
@@ -120,7 +131,9 @@ class StatusListTokenValidator(
     private fun getStatus(
         format: StatusListTokenFormat,
         credentialIdentifier: AttestationIdentifier,
+        isChainTrustedForAttestation: IsChainTrustedForAttestation<NonEmptyList<X509Certificate>, TrustAnchor>,
     ): GetStatus {
+        val statusListTokenSignatureVerifierFactory = StatusListTokenSignatureVerifierFactory(isChainTrustedForAttestation)
         val getStatusListToken =
             when (format) {
                 StatusListTokenFormat.JWT -> {

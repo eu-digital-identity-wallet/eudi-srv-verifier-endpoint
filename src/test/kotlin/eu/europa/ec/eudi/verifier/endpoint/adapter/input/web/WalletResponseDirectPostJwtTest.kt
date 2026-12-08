@@ -337,7 +337,6 @@ internal class SdJwtVcStatusListValidationTest {
         fun statusListTokenValidatorServingTestStatusList(
             clock: Clock,
             publishPresentationEvent: PublishPresentationEvent,
-            statusListTokenSignatureVerifierFactory: StatusListTokenSignatureVerifierFactory,
         ): StatusListTokenValidator {
             val httpClient =
                 HttpClient(
@@ -353,7 +352,7 @@ internal class SdJwtVcStatusListValidationTest {
                         }
                     },
                 )
-            return StatusListTokenValidator(httpClient, clock, publishPresentationEvent, statusListTokenSignatureVerifierFactory)
+            return StatusListTokenValidator(httpClient, clock, publishPresentationEvent)
         }
 
         companion object {
