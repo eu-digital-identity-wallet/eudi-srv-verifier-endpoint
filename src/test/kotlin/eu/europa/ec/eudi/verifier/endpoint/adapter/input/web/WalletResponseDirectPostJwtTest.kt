@@ -24,6 +24,7 @@ import com.nimbusds.jose.util.Base64URL
 import com.nimbusds.jwt.EncryptedJWT
 import com.nimbusds.jwt.JWTClaimsSet
 import eu.europa.ec.eudi.verifier.endpoint.VerifierApplicationTest
+import eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist.StatusListTokenSignatureVerifierFactory
 import eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist.StatusListTokenValidator
 import eu.europa.ec.eudi.verifier.endpoint.domain.Clock
 import eu.europa.ec.eudi.verifier.endpoint.domain.RequestId
@@ -336,6 +337,7 @@ internal class SdJwtVcStatusListValidationTest {
         fun statusListTokenValidatorServingTestStatusList(
             clock: Clock,
             publishPresentationEvent: PublishPresentationEvent,
+            statusListTokenSignatureVerifierFactory: StatusListTokenSignatureVerifierFactory,
         ): StatusListTokenValidator {
             val httpClient =
                 HttpClient(
@@ -351,7 +353,7 @@ internal class SdJwtVcStatusListValidationTest {
                         }
                     },
                 )
-            return StatusListTokenValidator(httpClient, clock, publishPresentationEvent)
+            return StatusListTokenValidator(httpClient, clock, publishPresentationEvent, statusListTokenSignatureVerifierFactory)
         }
 
         companion object {
