@@ -139,7 +139,7 @@ class StatusListTokenValidator(
                     GetStatusListToken.usingCwt(
                         clock = clock.asKotlinClock(),
                         httpClient = httpClient,
-                        verifyStatusListTokenSignature = statusListTokenSignatureVerifierFactory.forMsomdoc(credentialIdentifier),
+                        verifyStatusListTokenSignature = statusListTokenSignatureVerifierFactory.forMsoMdoc(credentialIdentifier),
                         allowedClockSkew = 15.seconds,
                     )
                 }
