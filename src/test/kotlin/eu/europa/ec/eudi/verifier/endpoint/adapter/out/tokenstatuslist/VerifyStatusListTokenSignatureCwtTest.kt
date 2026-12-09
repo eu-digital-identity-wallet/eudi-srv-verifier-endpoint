@@ -15,12 +15,9 @@
  */
 package eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist
 
-import arrow.core.NonEmptyList
-import eu.europa.ec.eudi.etsi1196x2.consultation.*
+import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifier
 import eu.europa.ec.eudi.verifier.endpoint.adapter.input.web.TestUtils
 import kotlinx.coroutines.test.runTest
-import java.security.cert.TrustAnchor
-import java.security.cert.X509Certificate
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertFails
@@ -28,14 +25,14 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 
-class VerifyStatusListTokenSignatureTest {
+class VerifyStatusListTokenSignatureCwtTest {
     @Test
-    fun `CWT status list token reaches trust validation after COSE signature verification`() =
+    fun `CWT status list token with a valid signature and untrusted issuer is rejected`() =
         runTest {
             val result =
                 VerifyStatusListTokenCwtSignature(
                     AttestationIdentifier.MDoc("urn:eudi:pid:1"),
-                    untrustedChainValidator(),
+                    IsChainTrustedForAttestation.Untrusted,
                 ).invoke(
                     Base64.decode(TestUtils.loadResource("10-statusList.cwt").trim()),
                     Clock.System.now(),
@@ -48,37 +45,16 @@ class VerifyStatusListTokenSignatureTest {
         }
 
     @Test
-    fun `JWT status list token reaches trust validation after x5c and JWS signature verification`() =
+    fun `CWT status list token with a valid signature and trusted issuer is accepted`() =
         runTest {
             val result =
-                VerifyStatusListTokenJwtSignature(
-                    AttestationIdentifier.SDJwtVc("urn:eudi:pid:1"),
-                    untrustedChainValidator(),
+                VerifyStatusListTokenCwtSignature(
+                    AttestationIdentifier.MDoc("urn:eudi:pid:1"),
+                    IsChainTrustedForAttestation.Trusted,
                 ).invoke(
-                    TestUtils.loadResource("08-statusList.jwt"),
+                    Base64.decode(TestUtils.loadResource("10-statusList.cwt").trim()),
                     Clock.System.now(),
                 )
-
-            val exception = assertFails { result.getOrThrow() }
-            val message = assertNotNull(exception.message)
-
-            assertTrue { message.contains("Status List Token issuer is not trusted") }
+            assertTrue { result.isSuccess }
         }
-
-    private fun untrustedChainValidator(): IsChainTrustedForAttestation<NonEmptyList<X509Certificate>, TrustAnchor> =
-        IsChainTrustedForAttestation(
-            { _, _ ->
-                CertificationChainValidation.NotTrusted(IllegalArgumentException("chain is not trusted"))
-            },
-            AttestationClassifications(
-                pids =
-                    AttestationIdentifierPredicate.any(
-                        setOf(
-                            AttestationIdentifier.SDJwtVc("urn:eudi:pid:1"),
-                            AttestationIdentifier.MDoc("urn:eudi:pid:1"),
-                        ),
-                    ),
-                eaAs = emptyMap(),
-            ),
-        )
 }
