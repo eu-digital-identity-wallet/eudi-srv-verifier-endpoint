@@ -15,11 +15,7 @@
  */
 package eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist
 
-import COSE.Attribute
-import COSE.Message
-import COSE.MessageTag
-import COSE.OneKey
-import COSE.Sign1Message
+import COSE.*
 import arrow.core.NonEmptyList
 import arrow.core.raise.result
 import arrow.core.toNonEmptyListOrThrow
@@ -45,6 +41,7 @@ internal fun VerifyStatusListTokenCwtSignature(
 
             val x5chain =
                 sign1.findAttribute(CBORObject.FromObject(RFC9360.X5CHAIN_LABEL), Attribute.PROTECTED)
+                    ?: sign1.findAttribute(CBORObject.FromObject(RFC9360.X5CHAIN_LABEL), Attribute.UNPROTECTED)
                     ?: error("Status List Token is missing x5chain header parameter")
 
             val certificateFactory by lazy { CertificateFactory.getInstance("X.509") }
