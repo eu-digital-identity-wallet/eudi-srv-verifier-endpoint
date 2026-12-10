@@ -113,6 +113,9 @@ tasks.named<BootBuildImage>("bootBuildImage") {
     publish = false
     environment = System.getenv()
 
+    builder = "paketobuildpacks/ubuntu-resolute-builder:latest"
+    runImage = "paketobuildpacks/ubuntu-resolute-run:latest"
+
     docker {
         val environment = environment.get()
         publishRegistry {
