@@ -689,30 +689,6 @@ Description: Hash algorithm to communicate in the `transaction_data_hashes_alg` 
 Default value: `sha-256`  
 Supported values: `sha-256`, `sha-384`, `sha-512`, `sha3-224`, `sha3-256`, `sha3-384`, `sha3-512`  
 
-Variable: `CORS_ORIGINS`  
-Description: Comma separated list of allowed Origins for cross-origin requests  
-Default value: `*`
-
-Variable: `CORS_ORIGINPATTERNS`  
-Description: Comma separated list of patterns used for more fine grained matching of allowed Origins for cross-origin requests  
-Default value: `*`
-
-Variable: `CORS_METHODS`  
-Description: Comma separated list of HTTP methods allowed for cross-origin requests  
-Default value: `*`
-
-Variable: `CORS_HEADERS`  
-Description: Comma separated list of allowed and exposed HTTP Headers for cross-origin requests  
-Default value: `*`
-
-Variable: `CORS_CREDENTIALS`  
-Description: Whether credentials (i.e. Cookies or Authorization Header) are allowed for cross-origin requests
-Default value: `false`
-
-Variable: `CORS_MAXAGE`  
-Description: Time in seconds of how long pre-flight request responses can be cached by clients  
-Default value: `3600`
-
 ### Configuring trust
 
 Verifier Endpoint verifies whether the Issuer of a Verifiable Credential is trusted or not using an external service. 
