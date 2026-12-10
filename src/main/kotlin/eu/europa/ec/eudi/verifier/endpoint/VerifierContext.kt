@@ -455,19 +455,13 @@ internal class AppBeans :
                     configurationSource =
                         CorsConfigurationSource {
                             CorsConfiguration().apply {
-                                fun getOptionalList(name: String): NonEmptyList<String>? =
-                                    env.getOptionalList(name = name, filter = { it.isNotBlank() }, transform = { it.trim() })
-
-                                allowedOrigins = getOptionalList("cors.origins")
-                                allowedOriginPatterns = getOptionalList("cors.originPatterns")
-                                allowedMethods = getOptionalList("cors.methods")
-                                run {
-                                    val headers = getOptionalList("cors.headers")
-                                    allowedHeaders = headers
-                                    exposedHeaders = headers
-                                }
-                                allowCredentials = env.getProperty<Boolean>("cors.credentials")
-                                maxAge = env.getProperty<Long>("cors.maxAge")
+                                applyPermitDefaultValues()
+                                allowCredentials = false
+                                exposedHeaders =
+                                    listOf(
+                                        VerifierApi.TRANSACTION_ID_HEADER,
+                                        VerifierApi.AUTHORIZATION_REQUEST_URI_HEADER,
+                                    )
                             }
                         }
                 }
