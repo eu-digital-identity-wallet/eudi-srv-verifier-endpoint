@@ -1,0 +1,60 @@
+/*
+ * Copyright (c) 2023-2026 European Commission
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package eu.europa.ec.eudi.verifier.endpoint.adapter.out.tokenstatuslist
+
+import eu.europa.ec.eudi.etsi1196x2.consultation.AttestationIdentifier
+import eu.europa.ec.eudi.verifier.endpoint.adapter.input.web.TestUtils
+import kotlinx.coroutines.test.runTest
+import kotlin.io.encoding.Base64
+import kotlin.test.Test
+import kotlin.test.assertFails
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+
+class VerifyStatusListTokenSignatureCwtTest {
+    @Test
+    fun `CWT status list token with a valid signature and untrusted issuer is rejected`() =
+        runTest {
+            val result =
+                VerifyStatusListTokenCwtSignature(
+                    AttestationIdentifier.MDoc("urn:eudi:pid:1"),
+                    IsChainTrustedForAttestation.Untrusted,
+                ).invoke(
+                    Base64.decode(TestUtils.loadResource("10-statusList.cwt").trim()),
+                    Clock.System.now(),
+                )
+
+            val exception = assertFails { result.getOrThrow() }
+            val message = assertNotNull(exception.message)
+
+            assertTrue { message.contains("Status List Token issuer is not trusted") }
+        }
+
+    @Test
+    fun `CWT status list token with a valid signature and trusted issuer is accepted`() =
+        runTest {
+            val result =
+                VerifyStatusListTokenCwtSignature(
+                    AttestationIdentifier.MDoc("urn:eudi:pid:1"),
+                    IsChainTrustedForAttestation.Trusted,
+                ).invoke(
+                    Base64.decode(TestUtils.loadResource("10-statusList.cwt").trim()),
+                    Clock.System.now(),
+                )
+            assertTrue { result.isSuccess }
+        }
+}
