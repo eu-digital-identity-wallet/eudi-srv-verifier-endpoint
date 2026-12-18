@@ -65,6 +65,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
@@ -214,7 +215,12 @@ internal class AppBeans :
                     } else {
                         createHttpClient(withJsonContentNegotiation = false, trustSelfSigned = false, httpProxy = proxy)
                     }
-                StatusListTokenValidator(httpClient, bean(), bean())
+
+                StatusListTokenValidator(
+                    httpClient,
+                    bean(),
+                    bean(),
+                )
             }
         }
 
