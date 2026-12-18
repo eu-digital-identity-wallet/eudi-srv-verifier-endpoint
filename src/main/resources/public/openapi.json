@@ -499,7 +499,7 @@
           "utility api"
         ],
         "summary": "Validates an MSO MDoc DeviceResponse.",
-        "description": "Validates an MSO MDoc DeviceResponse.<p><ol><li>Verifies the provided value is a DeviceResponse encoded using Base64 URL-Safe encoding</li><li>For each contained Document verifies: <ol><li>It contains non-expired ValidityInfo</li><li>It is of the expected document type</li><li>It contains IssuerSigned items with valid Digests</li><li>It is signed by a trusted Issuer (checked against a configured X5C chain)</li></ol></li></ol></p>",
+        "description": "Validates an MSO MDoc DeviceResponse.<p><ol><li>Verifies the provided value is a DeviceResponse encoded using Base64 URL-Safe encoding</li><li>For each contained Document verifies: <ol><li>It contains non-expired ValidityInfo</li><li>It is of the expected document type</li><li>It contains IssuerSigned items with valid Digests</li><li>It is signed by a trusted Issuer (checked against a configured Trust Validator Service, or provided X509 Certificate Chain)</li><li>In case MSO contains a Status List Token reference, ensure the Document is not revoked (if Status List Token checks are enabled)</li></ol></li></ol></p><p>This Endpoint is designed for debugging purposes. It reports all verification errors exhaustively — all checks are performed even when critical ones such as signature verification fail — so that you can identify as many issues as possible in a single request.</p>",
         "operationId": "validateMsoMdocDeviceResponse",
         "requestBody": {
           "description": "The value to validate as an MSO Mdoc Device Response encoded using Base64 URL safe encoding.",
@@ -570,7 +570,7 @@
           "utility api"
         ],
         "summary": "Validates an SD-JWT Verifiable Credential.",
-        "description": "Validates an SD-JWT Verifiable Credentials.<p>Verifies the provided value: <ol><li>Is an SD-JWT-VC serialized using compact serialization</li><li>Is signed by a trusted Issuer (checked against a configured X5C chain)</li><li>Contains a valid KeyBinding JWT (with this Verifier as the Audience and the provided Nonce value)</ol></p>",
+        "description": "Validates an SD-JWT Verifiable Credentials.<p>Verifies the provided value: <ol><li>Is an SD-JWT VC serialized using compact serialization</li><li>Is signed by a trusted Issuer (checked against a configured Trust Validator Service or a provided X.509 Certificate Chain)</li><li>It is active and not expired</li><li>In case it contains a Status List Token reference, ensure it is not revoked (if Status List Token checks are enabled)</li><li>Contains a valid Key-Binding JWT (with the provided Audience, and Nonce)</ol></p><p>This Endpoint is designed for debugging purposes. It reports all verification errors exhaustively — all checks are performed even when critical ones such as signature verification fail — so that you can identify as many issues as possible in a single request.</p>",
         "operationId": "validateSdJwtVc",
         "requestBody": {
           "description": "The value to validate as an SD-JWT Verifiable Credential, the expected Nonce of the KeyBinding JWT, and optionally the expected audience.",
