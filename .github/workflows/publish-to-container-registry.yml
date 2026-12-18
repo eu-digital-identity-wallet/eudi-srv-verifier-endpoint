@@ -34,6 +34,16 @@ jobs:
         with:
           cache-provider: basic
 
+      # use the latest stable docker daemon
+      # fixes issues with overlay2 storage driver
+      # ref: https://github.com/buildpacks/pack/issues/2747
+      - uses: docker/setup-docker-action@v5.8.0
+        with:
+          version: latest
+          channel: stable
+          set-host: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       # login to github packages
       # ref: https://docs.docker.com/build/ci/github-actions/push-multi-registries/
       - name: Login to GitHub Container Registry
